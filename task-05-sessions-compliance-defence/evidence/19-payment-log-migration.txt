@@ -1,0 +1,19 @@
+
+> task-05-sessions-compliance-defence@1.0.0 db:migrate
+> prisma migrate dev
+
+Loaded Prisma config from prisma7.config.ts.
+
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": SQLite database "kobo-watt-05.db" at "file:./data/kobo-watt-05.db"
+
+Applying migration `20261121000000_replace_payment_attempts_with_payment_logs`
+
+The following migration(s) have been applied:
+
+migrations/
+  ΓööΓöÇ 20261121000000_replace_payment_attempts_with_payment_logs/
+    ΓööΓöÇ migration.sql
+
+Your database is now in sync with your schema.
+

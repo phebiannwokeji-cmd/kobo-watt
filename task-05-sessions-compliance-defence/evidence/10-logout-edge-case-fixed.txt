@@ -1,0 +1,37 @@
+================================================================================
+Kobo Watt Task 5 ΓÇö Evidence 10: Logout Edge Case Fixed
+Timestamp: 2026-11-16T07:30:02.982Z
+================================================================================
+
+--- PART A: Client Code Verification (public/app.js) ---
+  * Source inspection confirmed that handleLogout awaits the response, checks res.ok before clearing client state, and shows an error in its catch block.
+  * A real browser network interruption was not generated in this test.
+  * The source inspection supports the intended protection against a false logged-out UI state.
+
+--- PART B: Server-Verified Logout Flow ---
+- Sign-in HTTP Status: 200 OK
+- Raw Token Fingerprint (redacted): 90125380f802
+- Token Hash Fingerprint (redacted): 44a6ef90f296
+- Session Row ID in DB: 26
+- Account ID: 21
+- Session Created At (UTC): 2026-11-16T07:30:03.502Z
+- Session Expires At (UTC): 2026-11-17T07:30:03.501Z
+- Logout HTTP Status: 200 OK
+- Logout Cookie Clearing Facts:
+  * Clears kw_session cookie: YES (empty value)
+  * Cookie expiration set to past/zero: YES
+  * HttpOnly flag present: YES
+  * SameSite=Lax flag present: YES
+  * Path=/ flag present: YES
+  * Raw header and token values: [REDACTED]
+- Database Verification: Session row ID 26 was confirmed absent (physically deleted).
+- Token Invalidation Proof: GET /api/me with revoked cookie returned HTTP 401 (401 Unauthorized as expected).
+
+--- CONCLUSION ---
+1. Source inspection confirmed that handleLogout awaits the response, checks res.ok before clearing client state, and shows an error in its catch block.
+2. A real browser network interruption was not generated in this test.
+3. The source inspection supports the intended protection against a false logged-out UI state.
+4. Server deletes the session row from the database upon confirmed logout.
+5. Server instructs browser to clear the session cookie with HttpOnly, SameSite=Lax, and Path=/ flags.
+6. Any subsequent request with the old cookie is rejected with HTTP 401 Unauthorized.
+7. Confirmation: Raw tokens, full token hashes, cookie values, Set-Cookie headers, emails, and passwords are never logged.

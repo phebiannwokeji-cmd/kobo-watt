@@ -1,0 +1,1 @@
+SMTP authentication verified through the temporary direct-IP test.

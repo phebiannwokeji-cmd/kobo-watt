@@ -1,0 +1,32 @@
+================================================================================
+Kobo Watt Task 5 -; Simulated Logout Network Failure Comparison (The Flaw)
+Timestamp: 2026-11-16T06:36:30.124Z
+================================================================================
+
+Sign-in HTTP Status: 200
+
+--- SIMULATED LOGOUT NETWORK FAILURE COMPARISON ---
+Scenario: Demonstrating the client edge-case flaw where a network interruption prevents
+the client's logout request from reaching the server.
+Note: This is a simulated comparison (no actual network timeout was generated; the logout request was simply omitted).
+
+[Naive Client Behavior (The Flaw)]:
+1. The user initiates a logout action.
+2. An unhandled network failure prevents the logout request from completing.
+3. A naive client catches the network error, optimistically discards in-memory session state,
+   and transitions the UI to the logged-out view.
+4. The user walks away believing their session has been revoked.
+
+[Server Database Reality]:
+- Session Row ID:             24
+- Account ID:                 20
+- Created At (UTC):           2026-11-16T06:36:30.608Z
+- Expires At (UTC):           2026-11-17T06:36:30.607Z
+- Raw Token Fingerprint:      86caa09efeed
+- Database Hash Fingerprint:  b30d32253aa9
+- Session Active in Database: YES
+- Confirmation: Raw session token and full hash are NOT printed.
+- Confirmation: Session row remains present in database because no logout request was sent.
+
+Security Flaw Summary: Under naive client handling, a network failure leaves the server session fully active
+while the UI falsely indicates a successful logout, leaving the account vulnerable on shared devices.
