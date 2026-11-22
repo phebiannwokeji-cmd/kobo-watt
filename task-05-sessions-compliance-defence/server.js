@@ -48,17 +48,57 @@ const VERIFICATION_CODE_TTL_MS = 7 * 60 * 1000;
 const PASSWORD_RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 const DELETION_GRACE_PERIOD_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
+// Hard gating is the shipped posture and remains the default. Soft gating is a
+// comparison-only flow used to capture evidence for the gating decision. It is
+// deliberately unavailable when NODE_ENV=production.
+const GATING_MODE =
+  process.env.NODE_ENV !== "production" && process.env.GATING_MODE === "soft"
+    ? "soft"
+    : "hard";
+
 const adapter = new PrismaBetterSqlite3({
   url: "file:./data/kobo-watt-05.db",
 });
 const prisma = new PrismaClient({ adapter });
 const requireAuth = createAuthMiddleware(prisma);
 
+console.log(`[AUTH] Gating mode: ${GATING_MODE}`);
+
+async function issueSession(account, req, res) {
+  const rawToken = generateSessionToken();
+  const tokenHash = hashSessionToken(rawToken);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + SESSION_LIFETIME_MS);
+
+  await prisma.session.create({
+    data: {
+      sessionTokenHash: tokenHash,
+      accountId: account.id,
+      ipAddress: req.ip || "127.0.0.1",
+      userAgent: req.headers["user-agent"] || "unknown",
+      expiresAt,
+    },
+  });
+
+  await prisma.account.update({
+    where: { id: account.id },
+    data: { lastLoginAt: now },
+  });
+
+  setSessionCookie(res, rawToken);
+
+  return { now, expiresAt };
+}
+
 const app = express();
 app.set("trust proxy", false);
 app.use(express.json({ limit: "16kb" }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/api/config", (_req, res) => {
+  return res.status(200).json({ gatingMode: GATING_MODE });
+});
 
 // Rate limiters
 function createIpLimiter(identifier, limit, message) {
@@ -311,7 +351,7 @@ app.post("/api/accounts", registrationLimiter, validateBody(registrationBody), a
           isVerified: false,
           termsAcceptedAt: now,
         },
-        select: { id: true, email: true, fullName: true },
+        select: { id: true, email: true, fullName: true, role: true, isVerified: true },
       });
 
       await tx.verificationCode.create({
@@ -334,9 +374,27 @@ app.post("/api/accounts", registrationLimiter, validateBody(registrationBody), a
       });
     }
 
+    if (GATING_MODE === "soft") {
+      await issueSession(account, req, res);
+      return res.status(201).json({
+        id: account.id,
+        email: account.email,
+        gatingMode: "soft",
+        message: "Account created and signed in. Verify your email from the dashboard banner.",
+        user: {
+          id: account.id,
+          email: account.email,
+          fullName: account.fullName,
+          role: account.role,
+          isVerified: account.isVerified,
+        },
+      });
+    }
+
     return res.status(201).json({
       id: account.id,
       email: account.email,
+      gatingMode: "hard",
       message: "Account created. A verification code has been sent to your email address.",
     });
   } catch (error) {
@@ -398,7 +456,7 @@ app.post("/api/email-verifications", verificationLimiter, validateBody(verificat
     });
 
     if (result === "verified") {
-      return res.status(200).json({ message: "Email verified. You can now sign in." });
+      return res.status(200).json({ message: "Email verified. Your account is now fully active." });
     }
     return res.status(400).json({ error: "Verification code is invalid or expired." });
   } catch (error) {
@@ -514,8 +572,12 @@ app.post("/api/sessions", loginLimiter, validateBody(loginBody), async (req, res
       return res.status(401).json({ error: "Incorrect email or password." });
     }
 
-    // Item 7: Hard gating status check
-    if (!account.isVerified || account.accountStatus === "PENDING_VERIFICATION") {
+    // Item 7: Gating status check. Hard gating refuses the session; the
+    // comparison-only soft mode issues a session with an unverified banner.
+    if (
+      GATING_MODE === "hard" &&
+      (!account.isVerified || account.accountStatus === "PENDING_VERIFICATION")
+    ) {
       return res.status(403).json({ error: "Verify your email before signing in." });
     }
 
@@ -530,36 +592,17 @@ app.post("/api/sessions", loginLimiter, validateBody(loginBody), async (req, res
     }
 
     // Item 8: Fresh random cryptographic session token
-    const rawToken = generateSessionToken();
-    const tokenHash = hashSessionToken(rawToken);
-    const now = new Date();
-    const expiresAt = new Date(now.getTime() + SESSION_LIFETIME_MS);
-
-    await prisma.session.create({
-      data: {
-        sessionTokenHash: tokenHash,
-        accountId: account.id,
-        ipAddress: req.ip || "127.0.0.1",
-        userAgent: req.headers["user-agent"] || "unknown",
-        expiresAt,
-      },
-    });
-
-    await prisma.account.update({
-      where: { id: account.id },
-      data: { lastLoginAt: now },
-    });
-
-    // Set HTTP-only, SameSite, Secure cookie
-    setSessionCookie(res, rawToken);
+    await issueSession(account, req, res);
 
     return res.status(200).json({
       message: "Signed in.",
+      gatingMode: GATING_MODE,
       user: {
         id: account.id,
         email: account.email,
         fullName: account.fullName,
         role: account.role,
+        isVerified: account.isVerified,
       },
     });
   } catch (error) {
