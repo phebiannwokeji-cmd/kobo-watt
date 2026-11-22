@@ -39,3 +39,27 @@ Specifically:
 
 Until a secondary verified channel exists, hard email verification remains the only defensible barrier protecting physical meter control and financial audit trails.
 
+---
+
+## 4. The Comparison Flow I Actually Built
+
+I did not want the unchosen option to exist only as prose. I added a branch-scoped soft-gating mode so the trade-off could be inspected and captured without changing the shipped posture.
+
+- **Default:** `GATING_MODE` is unset or `hard`, which preserves the shipped registration and login behaviour.
+- **Comparison:** `GATING_MODE=soft` creates the account in `PENDING_VERIFICATION`, sends the same six-digit code, then issues an authenticated session immediately. The dashboard shows an "Email not verified" banner with a link to the verification form. Verification still updates the account to `ACTIVE` and removes the banner.
+- **Production guard:** the server forces `hard` whenever `NODE_ENV=production`, even if `GATING_MODE=soft` is present. Soft gating is not a deployable configuration.
+- **Config surface:** `GET /api/config` exposes only the active mode so the registration copy can match the behaviour.
+
+### Evidence
+
+[`evidence/03-soft-gating-flow.png`](../evidence/03-soft-gating-flow.png) is a four-panel contact sheet from a real browser run:
+
+1. Registration page with the soft-gating notice.
+2. Dashboard immediately after registration, with an active session while the database row is still `PENDING_VERIFICATION`.
+3. Verification form reached from the banner and prefilled with the registration email.
+4. Dashboard after the real six-digit code was accepted, with the banner gone.
+
+The individual frames and the assertion log are in `evidence/03-soft-gating-flow-01-register.png` through `-04-verified-dashboard.png` and `evidence/03-soft-gating-flow.txt`. The capture script is [`tools/capture-soft-gating-flow.mjs`](../tools/capture-soft-gating-flow.mjs); it starts an isolated server on port 3011, uses a reserved `.test` address, asserts the database state, and deletes the fixture account afterwards.
+
+This evidence does not change the decision. It shows exactly what the product would gain (an immediate session) and what it would expose (an unverified account with access to meter and billing surfaces).
+
