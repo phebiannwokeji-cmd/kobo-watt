@@ -42,6 +42,7 @@ const appStore = new ClientStateStore({
   currentView: "login",
   lastAttemptedEmail: "",
   currentUser: null,
+  gatingMode: "hard",
   alertMessage: null,
   alertType: null,
 });
@@ -98,6 +99,28 @@ function clearAlert() {
   box.classList.add("kw-hidden");
 }
 
+function applyGatingMode(mode) {
+  appStore.set("gatingMode", mode === "soft" ? "soft" : "hard");
+  const notice = document.getElementById("gatingModeNotice");
+  if (notice) {
+    notice.textContent =
+      appStore.get("gatingMode") === "soft"
+        ? "Soft email-verification gating is active for this comparison build: you are signed in immediately and asked to verify later."
+        : "Hard email-verification gating is active: you must verify before signing in.";
+  }
+  updateVerificationBanner(appStore.get("currentUser"));
+}
+
+function updateVerificationBanner(user) {
+  const banner = document.getElementById("verificationBanner");
+  if (!banner) return;
+  const show =
+    !!user &&
+    appStore.get("gatingMode") === "soft" &&
+    user.isVerified === false;
+  banner.classList.toggle("kw-hidden", !show);
+}
+
 function updateNavForAuth(user) {
   const loggedIn = !!user;
   document.getElementById("navLoginBtn").classList.toggle("kw-hidden", loggedIn);
@@ -111,6 +134,7 @@ function updateNavForAuth(user) {
     document.getElementById("dashEmail").textContent = user.email;
     document.getElementById("dashRole").textContent = user.role;
   }
+  updateVerificationBanner(user);
 }
 
 // -----------------------------------------------------------------------------
@@ -175,6 +199,19 @@ async function handleRegister(event) {
 
     // Persist email in state store for verification step
     appStore.set("lastAttemptedEmail", email);
+
+    if (data.gatingMode === "soft" && data.user) {
+      appStore.set("currentUser", data.user);
+      updateNavForAuth(data.user);
+      document.getElementById("dashSessionId").textContent = "Active (HttpOnly Cookie)";
+      navigate("dashboard");
+      showAlert(
+        data.message || "Account created and signed in. Verify your email from the dashboard banner.",
+        "success"
+      );
+      return;
+    }
+
     navigate("verify");
     showAlert(data.message || "Account created! Please check your email for your six-digit verification code.", "success");
   } catch (err) {
@@ -199,6 +236,16 @@ async function handleVerify(event) {
     const data = await res.json();
     if (!res.ok) {
       showAlert(data.error || "Verification failed.", "error");
+      return;
+    }
+
+    const currentUser = appStore.get("currentUser");
+    if (currentUser) {
+      const verifiedUser = { ...currentUser, isVerified: true, accountStatus: "ACTIVE" };
+      appStore.set("currentUser", verifiedUser);
+      updateNavForAuth(verifiedUser);
+      navigate("dashboard");
+      showAlert("Email verified successfully. Your account is now fully active.", "success");
       return;
     }
 
@@ -421,6 +468,17 @@ async function loadAdminAuditSummary() {
 // Check session on startup
 window.addEventListener("DOMContentLoaded", async () => {
   const paymentResult = new URLSearchParams(window.location.search).get("payment");
+
+  try {
+    const configRes = await fetch("/api/config");
+    if (configRes.ok) {
+      const config = await configRes.json();
+      applyGatingMode(config.gatingMode);
+    }
+  } catch {
+    applyGatingMode("hard");
+  }
+
   try {
     const res = await fetch("/api/me");
     if (res.ok) {

@@ -10,6 +10,7 @@ Kobo Watt is a prepaid solar energy metering and account management platform for
 - **Payment-Log Journey:** Application-side flow verified. [`tools/test-payment-journey.mjs`](tools/test-payment-journey.mjs) exercises the real Express routes and Prisma writes against a controlled in-process Flutterwave Test Mode stub: checkout initiation, provider verification, ledger creation, callback/webhook deduplication, amount-mismatch rejection, provider-outage handling, and the authentication boundary. Output is in [`evidence/20-payment-log-journey.txt`](evidence/20-payment-log-journey.txt). A real Flutterwave redirect and webhook run remains unverified locally because no `FLW_*` credentials or public HTTPS tunnel are configured.
 - **Session Authentication:** Complete. Cryptographically random 256-bit session tokens hashed with SHA-256 before storage in database, transmitted via HTTP-only, SameSite cookies.
 - **Hard Verification Gating:** Complete. Unverified accounts cannot sign in (403 refused).
+- **Soft-Gating Comparison:** Complete. An explicit `GATING_MODE=soft` comparison build issues a session before verification and shows an unverified banner. Hard gating remains the default, and soft mode is forced off when `NODE_ENV=production`. A real browser sequence is captured in [`evidence/03-soft-gating-flow.png`](evidence/03-soft-gating-flow.png) and the individual frames plus assertion log sit beside it.
 - **Password Reset Revocation:** Complete. Atomic transaction updates password and drops all active sessions.
 - **Account Deletion & Grace Period:** Complete. 30-day soft-deletion grace period with automated, idempotent purge script retaining immutable tax ledger records.
 - **Role-Based Authorization:** Complete. Role-guarded admin endpoints (`requireRole('ADMIN')`) refusing non-admin users with 403 Forbidden.
@@ -65,13 +66,19 @@ To run Task 5 from a fresh clone:
    node --use-system-ca tools/test-payment-journey.mjs
    ```
    This makes no real Flutterwave request and deletes its disposable fixture rows afterwards.
+9. To recapture the soft-gating comparison evidence:
+   ```powershell
+   node --use-system-ca --env-file-if-exists=.env tools/capture-soft-gating-flow.mjs
+   ```
+   The script starts an isolated soft-mode server on port 3011, drives a real registration through Edge, captures all four steps, writes the assertion log, and deletes the `.test` fixture account.
 
 ---
 
 ## 5. Environment Variables
 - `HOST`: The network interface address to bind (defaults to `127.0.0.1`).
 - `PORT`: The TCP port for the HTTP server listener (defaults to `3003`).
-- `NODE_ENV`: Set to `production` to activate the `Secure` flag on session cookies over HTTPS.
+- `NODE_ENV`: Set to `production` to activate the `Secure` flag on session cookies over HTTPS. Production also forces hard gating regardless of `GATING_MODE`.
+- `GATING_MODE`: `hard` by default. Set `soft` only for the comparison evidence run; the server refuses soft gating when `NODE_ENV=production`.
 - `SMTP_HOST`: Hostname of the outbound SMTP relay.
 - `SMTP_PORT`: Port for SMTP connection (e.g. 465 for SMTPS).
 - `SMTP_SECURE`: Boolean flag indicating TLS connection at socket start (`true` for port 465).
@@ -100,8 +107,8 @@ To run Task 5 from a fresh clone:
 ## 7. Known Defects
 1. **Unpaginated scheduled purge query** in [`src/cleanup-job.js`](file:///c:/Users/LENOVO%20PC/Documents/kobo-watt/task-05-sessions-compliance-defence/src/cleanup-job.js#L24-L30): Loads all expired accounts into memory simultaneously without cursor pagination, risking heap exhaustion at high volumes.
 2. **Missing sliding idle timeout update** in [`src/middleware.js`](file:///c:/Users/LENOVO%20PC/Documents/kobo-watt/task-05-sessions-compliance-defence/src/middleware.js#L38-L43): Sessions are checked against absolute expiration rather than actively sliding an inactivity timestamp on intermediate requests.
-3. **Local session cookie retained on network failure during logout** in [`public/app.js`](file:///c:/Users/LENOVO%20PC/Documents/kobo-watt/task-05-sessions-compliance-defence/public/app.js#L225-L234): If connectivity drops while logging out, the browser UI refuses to fake a logout, leaving the local cookie intact until connection restores or browser restarts.
-4. **No durable queue for webhook reconciliation** in [`server.js`](file:///c:/Users/LENOVO%20PC/Documents/kobo-watt/task-05-sessions-compliance-defence/server.js#L725-L748): Provider verification runs synchronously inside the webhook request and relies on Flutterwave retries. An extended outage, retry exhaustion, or process restart can leave a paid journey at `PENDING` with no local retry state. See [`docs/defects.md`](docs/defects.md).
+3. **Local session cookie retained on network failure during logout** in [`public/app.js`](file:///c:/Users/LENOVO%20PC/Documents/kobo-watt/task-05-sessions-compliance-defence/public/app.js#L373-L393): If connectivity drops while logging out, the browser UI refuses to fake a logout, leaving the local cookie intact until connection restores or browser restarts.
+4. **No durable queue for webhook reconciliation** in [`server.js`](file:///c:/Users/LENOVO%20PC/Documents/kobo-watt/task-05-sessions-compliance-defence/server.js#L768-L792): Provider verification runs synchronously inside the webhook request and relies on Flutterwave retries. An extended outage, retry exhaustion, or process restart can leave a paid journey at `PENDING` with no local retry state. See [`docs/defects.md`](docs/defects.md).
 
 ---
 
@@ -109,7 +116,7 @@ To run Task 5 from a fresh clone:
 
 - [`docs/handbook.md`](docs/handbook.md) — seven-section engineering handbook, including seven real mistakes with verification pointers.
 - [`docs/sessions.md`](docs/sessions.md) — session hijacking, token storage, logout, and damage limitation. The idle-timeout claim is corrected to match `src/middleware.js`.
-- [`docs/gating.md`](docs/gating.md) — hard versus soft email verification, the choice shipped, and the condition that would reverse it.
+- [`docs/gating.md`](docs/gating.md) — hard versus soft email verification, the choice shipped, the condition that would reverse it, and the captured comparison flow.
 - [`docs/retention-matrix.md`](docs/retention-matrix.md) — per-column retention, the erasure-versus-tax conflict, anonymisation, and the backup policy (explicitly marked not implemented).
 - [`privacy.md`](privacy.md) — customer-facing privacy notice.
 - [`privacy-draft-with-broken-promise.md`](privacy-draft-with-broken-promise.md) — the earlier draft and the promise the system could not keep.
@@ -128,7 +135,6 @@ The following items are required by the Task 5 brief but are not yet delivered. 
 
 1. **Primary research:** `docs/interview-with-owner.md` is missing. It requires one real conversation with a named business owner, including at least one answer that contradicts the design. It cannot be generated from the repository.
 2. **Published piece:** no live public URL is linked from this README, and `evidence/17-published-article-screenshot.png` is missing. The article must tell one decision as a story, show the prompts as evidence, and include at least one thing that went wrong.
-3. **Soft-gating flow evidence:** `evidence/03-soft-gating-flow.png` is a single screenshot of the hard-gating refusal page, not the screenshot sequence or video the brief asks for. No soft-gating branch has been implemented; the design comparison exists only in `docs/gating.md`. The evidence must be replaced with a real registration-to-dashboard sequence captured from an actual soft-gating branch.
-4. **Real Flutterwave end-to-end run:** the application-side journey is verified against a controlled stub (`evidence/20-payment-log-journey.txt`). A real Test Mode checkout, browser redirect, and webhook delivery remain unverified because no `FLW_*` credentials or public HTTPS tunnel are configured.
-5. **Optional walkthrough:** `evidence/18-walkthrough.mp4` has not been recorded. It is bonus marks only, not a required deliverable.
-6. **Commit spread:** the three Task 5 commits (`ebbb2fb`, `8632c19`, `165f340`) were all made on 2026-11-22, so the general brief's requirement for commits spread across at least three different days is not yet met. The owner interview and published piece require separate days of real work; those commits should be made when the work is actually done, not back-dated to manufacture a history.
+3. **Real Flutterwave end-to-end run:** the application-side journey is verified against a controlled stub (`evidence/20-payment-log-journey.txt`). A real Test Mode checkout, browser redirect, and webhook delivery remain unverified because no `FLW_*` credentials or public HTTPS tunnel are configured.
+4. **Optional walkthrough:** `evidence/18-walkthrough.mp4` has not been recorded. It is bonus marks only, not a required deliverable.
+5. **Commit spread:** the Task 5 commits (`ebbb2fb`, `8632c19`, `165f340`, and the soft-gating comparison commits) were all made on 2026-11-22, so the general brief's requirement for commits spread across at least three different days is not yet met. The owner interview and published piece require separate days of real work; those commits should be made when the work is actually done, not back-dated to manufacture a history.

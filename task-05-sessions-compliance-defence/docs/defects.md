@@ -52,7 +52,7 @@ If an authorized employee or customer signs into Kobo Watt on a workstation in a
 ## Defect 3: Local Cookie Retained When Network Fails During Logout
 
 - **File:** `public/app.js`
-- **Lines:** 225–234
+- **Lines:** 373–393
 - **Code:**
   ```javascript
   async function handleLogout() {
@@ -78,7 +78,7 @@ The next person who opens the browser on that shared terminal can reconnect once
 ## Defect 4: Webhook Reconciliation Has No Durable Queue or Retry State
 
 - **File:** `server.js`
-- **Lines:** 725–748 (webhook handler), calling `reconcileFlutterwaveTransaction` at lines 175–286
+- **Lines:** 768–792 (webhook handler), calling `reconcileFlutterwaveTransaction` at lines 215–326
 - **Code:**
   ```javascript
   app.post("/api/payments/flutterwave/webhook", async (req, res) => {

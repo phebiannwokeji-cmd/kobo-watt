@@ -50,7 +50,7 @@
     <!-- REGISTER VIEW -->
     <section id="viewRegister" class="kw-card kw-hidden">
       <h1 class="kw-title">Create Kobo Watt Account</h1>
-      <p class="kw-subtitle">Hard email-verification gating is active: you must verify before signing in.</p>
+      <p id="gatingModeNotice" class="kw-subtitle">Hard email-verification gating is active: you must verify before signing in.</p>
       
       <form id="registerForm" onsubmit="handleRegister(event)">
         <div class="kw-field">
@@ -140,7 +140,15 @@
     <section id="viewDashboard" class="kw-card kw-hidden">
       <h1 class="kw-title">Customer Dashboard</h1>
       <p class="kw-subtitle">Authenticated session is live with HttpOnly cookie tracking.</p>
-      
+
+      <div id="verificationBanner" class="kw-banner kw-hidden" role="status">
+        <div>
+          <strong>Email not verified.</strong>
+          This soft-gated session is active before verification. Verify now to secure meter control and billing notices.
+        </div>
+        <button type="button" class="kw-btn kw-btn-banner" onclick="navigate('verify')">Verify now</button>
+      </div>
+
       <div class="kw-info-grid">
         <div class="kw-info-box">
           <span class="kw-info-label">Account Holder</span>

@@ -1,0 +1,31 @@
+Kobo Watt Task 5 - Evidence 03: Soft-Gating Comparison Flow
+Timestamp: 2026-11-22T08:50:56.733Z
+Server: http://127.0.0.1:3011 with GATING_MODE=soft
+Fixture: s***3@soft-gating.test (deleted after capture)
+
+Assertions:
+[PASS] server reports soft gating: soft
+[PASS] registration page shows soft-gating notice: Soft email-verification gating is active for this comparison build: you are signed in immediately and asked to verify later.
+[PASS] dashboard opened before verification: Email not verified.
+          This soft-gated session is active before verification. Verify now to secure meter control and billing notices.
+        
+        Verify now
+[PASS] dashboard shows fixture email: softgate_1795337444233_a79dd3@soft-gating.test
+[PASS] session is active: Active (HttpOnly Cookie)
+[PASS] fixture account was created
+[PASS] account is still unverified
+[PASS] database holds the issued session: sessions=1
+[PASS] verification form is prefilled with the account email: softgate_1795337444233_a79dd3@soft-gating.test
+[PASS] banner is gone after verification
+[PASS] success message confirms activation: Email verified successfully. Your account is now fully active.
+[PASS] database reflects verification: {"isVerified":true,"accountStatus":"ACTIVE"}
+
+Evidence files:
+  03-soft-gating-flow-01-register.png
+  03-soft-gating-flow-02-dashboard-unverified.png
+  03-soft-gating-flow-03-verify-form.png
+  03-soft-gating-flow-04-verified-dashboard.png
+  03-soft-gating-flow.png (four-panel contact sheet)
+
+Cleanup:
+  deleted fixture account #49
