@@ -18,7 +18,7 @@ Kobo Watt is a prepaid solar energy metering and account management platform for
 - **Handbook:** Complete. [`docs/handbook.md`](docs/handbook.md) covers the seven required topic areas. Each section defines the concept, explains the failure it prevents, tells a Kobo Watt scenario, shows the mechanism, names where it breaks, and records a real personal mistake. The seven mistakes are indexed at the end with verification pointers.
 - **Primary Research (Owner Interview):** Complete. [`docs/interview-with-owner.md`](docs/interview-with-owner.md) records the 1 December 2026 call with Adekunle Opeyemi of Higher Ground Solar Inc., including the unmodeled agent cash-receipt reconciliation, per-customer plan/device records, mistake-correction workflow, backup requirements, and human-support gaps that challenged the Task 1 design.
 - **Published Piece (Step 13):** Complete. [*Why a Logout Button Can Lie*](https://www.linkedin.com/pulse/why-logout-button-can-lie-phebian-nwokeji-rw1pe) is published on LinkedIn and captured in [`evidence/17-published-article-screenshot.png`](evidence/17-published-article-screenshot.png).
-- **Evidence Collection & Viva Defences:** Required written and machine evidence (`01`–`17`, `19`–`20`, plus `18-smtp-direct-ip-auth.txt`) are complete; live viva defence and branch merge into `main` remain.
+- **Evidence Collection & Viva Defences:** Required written and machine evidence (`01`–`17`, `19`–`20`, plus `18-smtp-direct-ip-auth.txt`) are complete; the branch is merged into `main` and pushed. Live viva defence remains.
 
 ---
 
@@ -134,8 +134,8 @@ To run Task 5 from a fresh clone:
 
 ## 9. Outstanding Deliverables and Honest Gaps
 
-The following items remain unimplemented, optional, or pending branch merge. They are listed here rather than hidden or invented.
+The following items remain unimplemented or optional. They are listed here rather than hidden or invented.
 
 1. **Real Flutterwave end-to-end run:** the application-side journey is verified against a controlled stub (`evidence/20-payment-log-journey.txt`). A real Test Mode checkout, browser redirect, and webhook delivery remain unverified because no `FLW_*` credentials or public HTTPS tunnel are configured.
 2. **Optional walkthrough:** `evidence/18-walkthrough.mp4` has not been recorded. It is bonus marks only, not a required deliverable.
-3. **Branch commit & merge:** existing Task 5 commits (`ebbb2fb` through `00609bb`) were made on 2026-11-22 on local branch `task-05/sessions-compliance-defence`. Current working-tree additions (`docs/interview-with-owner.md`, `evidence/17-published-article-screenshot.png`, and documentation updates) still need to be committed and merged into `main` before pushing to `origin`.
+3. **Commit history:** existing Task 5 commits (`ebbb2fb` through `00609bb`) were made on 2026-11-22, and the final owner-interview, published-article, documentation, and test-update work was committed on 2026-12-07 on `task-05/sessions-compliance-defence`. The branch is merged into `main` and pushed to `origin`.

@@ -15,10 +15,10 @@ Kobo Watt is a fictional solar metering, access, and customer account applicatio
 - **Task 3 ([`task-03-client-validation/`](task-03-client-validation/README.md)):** Single-page authentication form (`/auth`), field justifications, four client-side validation categories, `<input type="text">` numeric drill, accessibility audit with Windows Narrator transcripts (`docs/accessibility-audit.md`), direct-request bypass proof (`evidence/16-direct-request-command-and-response.txt`), commit-hash revert (`ef7f409` reverting `41d9728`), docs, and PR #2 merged into `main`.
 - **Task 4 ([`task-04-server-security/`](task-04-server-security/README.md)):** Prisma 7 + SQLite schema and deliberate forward-only migrations (including 3-step backfill and drift recovery), Zod request validation, email normalization and outer-whitespace password trimming, `bcrypt` cost-12 hashing with local benchmark timing (`231.649 ms` vs SHA-256 `0.001511 ms`), per-IP rate limiting (and local IP-change bypass), Have I Been Pwned k-anonymity breach check, cryptographic 6-digit email verification with background SMTP delivery, docs, and PR #3 merged into `main`.
 - **Task 5 ([`task-05-sessions-compliance-defence/`](task-05-sessions-compliance-defence/README.md)) — Application, Compliance, Docs, Owner Interview & Published Article:** Server-side `SHA-256`-hashed 256-bit `HttpOnly`/`SameSite=Lax` sessions, hard email-verification gating (plus captured `GATING_MODE=soft` comparison flow), race-safe SHA-256 password-reset tokens wiping all sessions, role-guarded admin routes (`requireRole("ADMIN")`), 30-day soft deletion with idempotent purge job (`src/cleanup-job.js`), `payment_logs` schema migration and stub-verified Flutterwave Test Mode journey, privacy notice and removed-promise record, retention matrix, 7-section handbook (`docs/handbook.md`), self-audit (`docs/what-i-do-not-know.md`), 22 viva answers (`docs/interview-answers.md`), primary research interview with Adekunle Opeyemi of Higher Ground Solar Inc. (`docs/interview-with-owner.md`), and the published article [*Why a Logout Button Can Lie*](https://www.linkedin.com/pulse/why-logout-button-can-lie-phebian-nwokeji-rw1pe) (`evidence/17-published-article-screenshot.png`).
+- **Task 5 delivery and repository state:** The owner interview, published-article screenshot, and final documentation/test updates are committed on `task-05/sessions-compliance-defence` (2026-12-07), merged into `main`, and pushed to `origin`.
 
 **In progress / Remaining**
 
-- **Task 5 Git commit, merge & remote push:** Current Task 5 work sits on local branch `task-05/sessions-compliance-defence` (with uncommitted `docs/interview-with-owner.md`, `evidence/17-published-article-screenshot.png`, and final documentation/test-script updates) and has not yet been merged into `main` or pushed to GitHub.
 - **External integrations:** Task 5 payment verification is proven locally against an in-process Flutterwave Test Mode stub (`evidence/20-payment-log-journey.txt`); no live `FLW_*` keys or public HTTPS webhook tunnel are configured.
 
 ## 3. The stack, with reasons
@@ -49,7 +49,7 @@ git clone https://github.com/phebiannwokeji-cmd/kobo-watt.git kobo-watt
 cd kobo-watt
 ```
 
-*(Note: Task 5 work currently resides on branch `task-05/sessions-compliance-defence` until merged into `main`.)*
+*(Note: Task 5 work is merged into `main` as of 2026-12-07; branch `task-05/sessions-compliance-defence` remains available for history.)*
 
 ### Task 1 (Design system tokens & static prototype)
 ```bash
