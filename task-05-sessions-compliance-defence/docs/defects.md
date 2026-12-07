@@ -7,10 +7,10 @@ Under assessment rules (Section 8, page 2 and automatic fail conditions, page 4)
 ## Defect 1: Unpaginated Scheduled Purge Loading All Expired Accounts into Memory
 
 - **File:** `src/cleanup-job.js`
-- **Lines:** 24–30
+- **Lines:** 28–34
 - **Code:**
   ```javascript
-  const expiredAccounts = await prisma.account.findMany({
+  const expiredAccounts = await db.account.findMany({
     where: {
       accountStatus: "PENDING_DELETION",
       deletionGraceUntil: { lte: startTime },

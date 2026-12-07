@@ -16,7 +16,9 @@ Kobo Watt is a prepaid solar energy metering and account management platform for
 - **Role-Based Authorization:** Complete. Role-guarded admin endpoints (`requireRole('ADMIN')`) refusing non-admin users with 403 Forbidden.
 - **Front-End State Management:** Complete. Centralized reactive store carrying identifiers across views in browser memory without backend overhead.
 - **Handbook:** Complete. [`docs/handbook.md`](docs/handbook.md) covers the seven required topic areas. Each section defines the concept, explains the failure it prevents, tells a Kobo Watt scenario, shows the mechanism, names where it breaks, and records a real personal mistake. The seven mistakes are indexed at the end with verification pointers.
-- **Evidence Collection & Viva Defences:** In progress. The owner interview (`docs/interview-with-owner.md`) and the published piece (live URL plus `evidence/17-published-article-screenshot.png`) are not yet delivered. Both require the learner's real conversation and publication, so neither is invented in this repository.
+- **Primary Research (Owner Interview):** Complete. [`docs/interview-with-owner.md`](docs/interview-with-owner.md) records the 1 December 2026 call with Adekunle Opeyemi of Higher Ground Solar Inc., including the unmodeled agent cash-receipt reconciliation, per-customer plan/device records, mistake-correction workflow, backup requirements, and human-support gaps that challenged the Task 1 design.
+- **Published Piece (Step 13):** Complete. [*Why a Logout Button Can Lie*](https://www.linkedin.com/pulse/why-logout-button-can-lie-phebian-nwokeji-rw1pe) is published on LinkedIn and captured in [`evidence/17-published-article-screenshot.png`](evidence/17-published-article-screenshot.png).
+- **Evidence Collection & Viva Defences:** Required written and machine evidence (`01`–`17`, `19`–`20`, plus `18-smtp-direct-ip-auth.txt`) are complete; live viva defence and branch merge into `main` remain.
 
 ---
 
@@ -122,6 +124,7 @@ To run Task 5 from a fresh clone:
 - [`privacy-draft-with-broken-promise.md`](privacy-draft-with-broken-promise.md) — the earlier draft and the promise the system could not keep.
 - [`docs/state-management.md`](docs/state-management.md) — the client store, why no third-party library was used, and when one would be justified.
 - [`docs/what-i-do-not-know.md`](docs/what-i-do-not-know.md) — eight unresolved mechanisms, each with what it is and how I would learn it.
+- [`docs/interview-with-owner.md`](docs/interview-with-owner.md) — primary research interview with Adekunle Opeyemi (Higher Ground Solar Inc.) and the Task 1 assumptions it challenged.
 - [`docs/defects.md`](docs/defects.md) — four production defects with file and line references and cost.
 - [`docs/interview-answers.md`](docs/interview-answers.md) — all twenty-two viva answers.
 - [`docs/flutterwave-test-mode.md`](docs/flutterwave-test-mode.md) — Test Mode design, the payment-log migration, and the stub-based journey verification.
@@ -131,10 +134,8 @@ To run Task 5 from a fresh clone:
 
 ## 9. Outstanding Deliverables and Honest Gaps
 
-The following items are required by the Task 5 brief but are not yet delivered. They are listed here rather than hidden or invented.
+The following items remain unimplemented, optional, or pending branch merge. They are listed here rather than hidden or invented.
 
-1. **Primary research:** `docs/interview-with-owner.md` is missing. It requires one real conversation with a named business owner, including at least one answer that contradicts the design. It cannot be generated from the repository.
-2. **Published piece:** no live public URL is linked from this README, and `evidence/17-published-article-screenshot.png` is missing. The article must tell one decision as a story, show the prompts as evidence, and include at least one thing that went wrong.
-3. **Real Flutterwave end-to-end run:** the application-side journey is verified against a controlled stub (`evidence/20-payment-log-journey.txt`). A real Test Mode checkout, browser redirect, and webhook delivery remain unverified because no `FLW_*` credentials or public HTTPS tunnel are configured.
-4. **Optional walkthrough:** `evidence/18-walkthrough.mp4` has not been recorded. It is bonus marks only, not a required deliverable.
-5. **Commit spread:** the Task 5 commits (`ebbb2fb`, `8632c19`, `165f340`, and the soft-gating comparison commits) were all made on 2026-11-22, so the general brief's requirement for commits spread across at least three different days is not yet met. The owner interview and published piece require separate days of real work; those commits should be made when the work is actually done, not back-dated to manufacture a history.
+1. **Real Flutterwave end-to-end run:** the application-side journey is verified against a controlled stub (`evidence/20-payment-log-journey.txt`). A real Test Mode checkout, browser redirect, and webhook delivery remain unverified because no `FLW_*` credentials or public HTTPS tunnel are configured.
+2. **Optional walkthrough:** `evidence/18-walkthrough.mp4` has not been recorded. It is bonus marks only, not a required deliverable.
+3. **Branch commit & merge:** existing Task 5 commits (`ebbb2fb` through `00609bb`) were made on 2026-11-22 on local branch `task-05/sessions-compliance-defence`. Current working-tree additions (`docs/interview-with-owner.md`, `evidence/17-published-article-screenshot.png`, and documentation updates) still need to be committed and merged into `main` before pushing to `origin`.

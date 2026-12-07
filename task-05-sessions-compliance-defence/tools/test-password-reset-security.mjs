@@ -162,9 +162,13 @@ async function run() {
   console.log("Execution: In-Memory Express Harness with Safe Module Hook Stub");
   console.log("================================================================================\n");
 
-  const TEST_EMAIL = "test_reset_automation_user@example.com";
-  const TEST_INITIAL_PASSWORD = "OldInitialPassword2026!";
-  const TEST_NEW_PASSWORD = "BrandNewSuperSecurePassword2026!";
+  function generateRandomSecurePassword() {
+    return "KwP!" + crypto.randomBytes(18).toString("base64url") + "9#";
+  }
+
+  const TEST_EMAIL = `reset_automation_${Date.now()}_${crypto.randomBytes(4).toString("hex")}@reset-check.test`;
+  const TEST_INITIAL_PASSWORD = generateRandomSecurePassword();
+  const TEST_NEW_PASSWORD = generateRandomSecurePassword();
   let testAccount = null;
 
   try {
@@ -175,7 +179,7 @@ async function run() {
     const unknownRes = await sendRequest(app, {
       method: "POST",
       url: "/api/password-resets",
-      body: { email: "non_existent_account_xyz987@example.com" },
+      body: { email: `non_existent_${Date.now()}@unregistered.test` },
       ip: "127.0.0.101",
     });
 
@@ -202,7 +206,7 @@ async function run() {
     const badConfirmRes = await sendRequest(app, {
       method: "POST",
       url: "/api/password-resets/confirm",
-      body: { email: TEST_EMAIL, token: "too-short", newPassword: "short" },
+      body: { email: TEST_EMAIL, token: "too-short", newPassword: crypto.randomBytes(3).toString("hex") },
       ip: "127.0.0.103",
     });
     console.log(`  - Malformed confirm body HTTP status: ${badConfirmRes.status} (expected 400)`);
@@ -444,7 +448,7 @@ async function run() {
     const replayRes = await sendRequest(app, {
       method: "POST",
       url: "/api/password-resets/confirm",
-      body: { email: TEST_EMAIL, token: activeRawToken, newPassword: "AnotherPassword123!" },
+      body: { email: TEST_EMAIL, token: activeRawToken, newPassword: generateRandomSecurePassword() },
       ip: "127.0.0.112",
     });
     console.log(`  - Subsequent replay attempt status: ${replayRes.status} (expected 400)`);
@@ -488,7 +492,7 @@ async function run() {
     const confirmUndeliveredRes = await sendRequest(app, {
       method: "POST",
       url: "/api/password-resets/confirm",
-      body: { email: TEST_EMAIL, token: undeliveredRawToken, newPassword: "ShouldNeverWork123!" },
+      body: { email: TEST_EMAIL, token: undeliveredRawToken, newPassword: generateRandomSecurePassword() },
       ip: "127.0.0.114",
     });
     console.log(`  - Confirming with undelivered token rejected: status ${confirmUndeliveredRes.status} (expected 400)`);

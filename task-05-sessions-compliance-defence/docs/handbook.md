@@ -6,7 +6,7 @@ The code references are relative to the relevant task folder. Section 7 refers t
 
 Two honesty notes before you start.
 
-First, the named scenarios are worked scenarios from the Kobo Watt build. They use named people because a concrete story is easier to follow than an abstraction. They are not interviews or claims of customer research. The one real business-owner conversation belongs in `interview-with-owner.md`; that file is not written yet, and this handbook does not invent it.
+First, the named scenarios are worked scenarios from the Kobo Watt build. They use named people because a concrete story is easier to follow than an abstraction. They are not interviews or claims of customer research. The one real business-owner conversation is recorded separately in [`docs/interview-with-owner.md`](interview-with-owner.md); this handbook does not substitute for or duplicate it.
 
 Second, the seven mistakes at the end of the sections are real. I have not invented a tidy mistake to fit the shape of the handbook. Each one can be checked against a document, an evidence file, or a commit. The verification table at the end gives the exact pointer.
 
@@ -528,6 +528,6 @@ Each mistake is real and can be checked at the pointer below. The point is not t
 
 It does not replace the code. If a claim here matters to you, open the file and read the lines. The viva will ask you to find your own code, and a handbook that only teaches you to repeat sentences is worse than no handbook.
 
-It also does not contain the primary research or the published piece. Those are separate deliverables: `interview-with-owner.md` must record the real business-owner conversation, including the answers that contradicted the design, and the published piece must be linked from the README with a live URL. Neither is written yet, and neither is claimed here.
+It also does not contain the primary research or the published piece. Those are separate deliverables: [`docs/interview-with-owner.md`](interview-with-owner.md) records the real business-owner conversation (including the missing agent cash-receipt reconciliation, per-customer plan/device records, mistake-correction workflow, backup requirements, and human-support needs that challenged the Task 1 design), and the published article ([*Why a Logout Button Can Lie*](https://www.linkedin.com/pulse/why-logout-button-can-lie-phebian-nwokeji-rw1pe)) is linked from the README with its screenshot in `evidence/17-published-article-screenshot.png`.
 
 The areas I still do not understand are in `docs/what-i-do-not-know.md`. That list has eight items, and it is meant to be read in the viva. A short list would be a claim that I have finished learning, which would be false.
