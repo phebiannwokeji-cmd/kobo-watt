@@ -1,0 +1,50 @@
+================================================================================
+Kobo Watt Task 5 - Evidence 01: Two Independent Sessions and Token Hashing Proof
+Timestamp: 2026-11-10T05:03:03.391Z
+Server target: http://127.0.0.1:3003
+================================================================================
+
+--- STEP 1: Test Account Preparation ---
+Account babatunde@example.com is already verified and ACTIVE.
+
+--- STEP 2: First Sign-In (Issuing Session 1) ---
+HTTP Status: 200 OK
+Cookie flags: Max-Age=86400; Path=/; Expires=Wed, 11 Nov 2026 05:03:03 GMT; HttpOnly; SameSite=Lax
+Session 1 fingerprint: e49641e80ae1 (token redacted)
+
+Database Row Verification (Session 1):
+- DB Session ID:         13
+- Database hash fingerprint: e49641e80ae1 (full hash redacted)
+- DB Account ID:         1
+- DB Created At:         2026-11-10T05:03:03.865Z
+- DB Expires At:         2026-11-11T05:03:03.864Z
+- Hash Match Confirmed:  YES (PROVEN)
+- Raw Token in DB?:      NO (RAW TOKEN NEVER STORED)
+
+--- STEP 3: Second Sign-In (Issuing Session 2 on Same Account) ---
+HTTP Status: 200 OK
+Cookie flags: Max-Age=86400; Path=/; Expires=Wed, 11 Nov 2026 05:03:05 GMT; HttpOnly; SameSite=Lax
+Session 2 fingerprint: 6c890095fa07 (token redacted)
+
+Database Row Verification (Session 2):
+- DB Session ID:         14
+- Database hash fingerprint: 6c890095fa07 (full hash redacted)
+- DB Account ID:         1
+- DB Created At:         2026-11-10T05:03:05.206Z
+- DB Expires At:         2026-11-11T05:03:05.206Z
+- Hash Match Confirmed:  YES (PROVEN)
+
+--- STEP 4: Independent Identifier Comparison ---
+Session 1 fingerprint: e49641e80ae1
+Session 2 fingerprint: 6c890095fa07
+Are session tokens different? YES
+Session 1 database-hash fingerprint: e49641e80ae1 (full hash redacted)
+Session 2 database-hash fingerprint: 6c890095fa07 (full hash redacted)
+Are database hashes different? YES
+Total concurrent active sessions in DB for account: 2
+
+--- CONCLUSION ---
+1. A fresh cryptographic token was generated on every sign-in (never reused).
+2. Two distinct session records are stored server-side in the sessions table.
+3. The session cookie is hashed: database stores only SHA-256 digests.
+4. Cookie flags (HttpOnly, SameSite=Lax) are enforced in the Set-Cookie header.

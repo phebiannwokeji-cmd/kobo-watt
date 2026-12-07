@@ -1,0 +1,48 @@
+================================================================================
+Kobo Watt Task 5 — Payment-Log Journey Verification
+Timestamp: 2026-11-21T19:55:01.549Z
+Provider: controlled in-process Flutterwave Test Mode stub
+Network: no request leaves this process for api.flutterwave.com
+================================================================================
+
+[Fixture] Account ID 48; email p***1@payment-test.test; reserved .test domain.
+
+[Phase 1] Authenticated checkout creation
+  - POST /api/sessions -> 200; HTTP-only session cookie issued (value redacted).
+  - POST /api/payment-checkouts -> 201; reference fingerprint kwt_48_17952...
+  - Stub request carried matching tx_ref, amount, NGN currency, HTTPS redirect, and customer identity: PASS
+  - payment_logs contains INITIATED -> CHECKOUT_LINK_ISSUED at 150000 Kobo: PASS
+  - GET /api/payments/:reference/status -> 200 PENDING: PASS
+
+[Phase 2] Successful callback verification
+  - Callback -> 303 /?payment=verified; exactly one VERIFIED payments row at 150000 Kobo: PASS
+  - payment_logs journey now includes INITIATED -> CHECKOUT_LINK_ISSUED -> CALLBACK_RECEIVED -> PROVIDER_VERIFIED: PASS
+  - GET /api/payments/:reference/status -> 200 VERIFIED: PASS
+
+[Phase 3] Callback replay and signed webhook deduplication
+  - Replay callback + signed webhook -> 1 payments row, 1 callback event, 1 webhook event, 1 verified event: PASS
+  - Webhook with a wrong verif-hash -> 401 and no write: PASS
+
+[Phase 4] Provider amount mismatch
+  - ₦2,000 expected vs ₦2,500 provider amount -> 303 unconfirmed, FAILED status, no ledger row: PASS
+
+[Phase 5] Query-string status is ignored
+  - Provider status=failed with query status=successful -> 303 unconfirmed, FAILED, no ledger row: PASS
+
+[Phase 6] Provider verification outage
+[PAYMENT_ERROR] Flutterwave callback reconciliation was unavailable.
+  - Provider 503 -> 303 unconfirmed, PENDING status, explicit unavailable event, no ledger row: PASS
+
+[Phase 7] Authentication boundary
+  - POST /api/payment-checkouts without a session -> 401: PASS
+  - GET /api/payments/:reference/status without a session -> 401: PASS
+
+[Phase 8] Payment-log privacy
+  - No full email, password, cookie, secret, webhook hash, card data, or raw payload in payment_logs: PASS
+
+================================================================================
+ALL 8 PAYMENT-JOURNEY PHASES PASSED
+================================================================================
+
+[Cleanup] Removing disposable payment-journey fixtures...
+  - Fixture account ID 48 and associated payment, log, and session rows deleted.

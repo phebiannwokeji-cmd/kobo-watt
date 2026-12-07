@@ -1,0 +1,25 @@
+Kobo Watt Task 5 ΓÇö Evidence 06: Two Users, One Browser
+Captured at: 2026-11-15T20:18:53.555Z
+All email addresses, passwords, cookies, and raw tokens are redacted.
+
+--- Step 1: User A signs in ---
+POST /api/sessions: HTTP 200
+Cookie flags: HttpOnly: YES; SameSite=Lax: YES; Path=/: YES; Secure: NO (expected for local HTTP)
+User A token fingerprint: e9d20521c5d8 (token redacted)
+User A account ID: 20
+User A session ID: 21
+
+--- Step 2: User B signs in using the same browser cookie slot ---
+POST /api/sessions: HTTP 200
+Cookie flags: HttpOnly: YES; SameSite=Lax: YES; Path=/: YES; Secure: NO (expected for local HTTP)
+User B token fingerprint: fa2897d026cb (token redacted)
+User B account ID: 21
+User B session ID: 22
+
+--- Step 3: Same browser result ---
+User A and User B account IDs differ: PASS
+User A and User B session IDs differ: PASS
+Browser session-token fingerprints differ: PASS
+Active browser cookie now identifies User B: PASS
+
+Conclusion: one browser cookie name and path can hold only one active Kobo Watt session at a time.

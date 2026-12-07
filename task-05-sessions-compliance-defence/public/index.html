@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kobo Watt — Sessions, Compliance & Defence</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="kw-header">
+    <div class="kw-header-inner">
+      <div class="kw-brand">Kobo Watt</div>
+      <nav class="kw-nav" id="kwNav">
+        <button id="navLoginBtn" class="kw-btn kw-btn-subtle" onclick="navigate('login')">Sign In</button>
+        <button id="navRegisterBtn" class="kw-btn kw-btn-subtle" onclick="navigate('register')">Register</button>
+        <button id="navVerifyBtn" class="kw-btn kw-btn-subtle" onclick="navigate('verify')">Verify Email</button>
+        <button id="navResetBtn" class="kw-btn kw-btn-subtle" onclick="navigate('reset')">Reset Password</button>
+        <button id="navDashboardBtn" class="kw-btn kw-btn-subtle kw-hidden" onclick="navigate('dashboard')">Dashboard</button>
+        <button id="navAdminBtn" class="kw-btn kw-btn-subtle kw-hidden" onclick="navigate('admin')">Admin Panel</button>
+        <button id="navLogoutBtn" class="kw-btn kw-btn-outline kw-hidden" onclick="handleLogout()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="kw-container">
+    <div id="alertBox" class="kw-alert kw-hidden" role="alert"></div>
+
+    <!-- SIGN IN VIEW -->
+    <section id="viewLogin" class="kw-card">
+      <h1 class="kw-title">Sign in to Kobo Watt</h1>
+      <p class="kw-subtitle">Enter your account credentials to access your solar meter and billing ledger.</p>
+      
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="kw-field">
+          <label for="loginEmail">Email address</label>
+          <input type="email" id="loginEmail" required autocomplete="username">
+        </div>
+        <div class="kw-field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="kw-btn kw-btn-primary">Sign In</button>
+      </form>
+      <div class="kw-card-footer">
+        <a href="#reset" onclick="navigate('reset')">Forgot password?</a> ·
+        <a href="#verify" onclick="navigate('verify')">Need to verify email?</a>
+      </div>
+    </section>
+
+    <!-- REGISTER VIEW -->
+    <section id="viewRegister" class="kw-card kw-hidden">
+      <h1 class="kw-title">Create Kobo Watt Account</h1>
+      <p id="gatingModeNotice" class="kw-subtitle">Hard email-verification gating is active: you must verify before signing in.</p>
+      
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="kw-field">
+          <label for="regName">Full Name (at least two words)</label>
+          <input type="text" id="regName" required placeholder="e.g. Babatunde Adeleke">
+        </div>
+        <div class="kw-field">
+          <label for="regPhone">Mobile Phone (10-14 digits)</label>
+          <input type="tel" id="regPhone" required placeholder="08012345678">
+        </div>
+        <div class="kw-field">
+          <label for="regEmail">Email address</label>
+          <input type="email" id="regEmail" required placeholder="name@example.com">
+        </div>
+        <div class="kw-field">
+          <label for="regAddress">Service Address (min 10 characters)</label>
+          <input type="text" id="regAddress" required placeholder="14 Commercial Avenue, Ikeja, Lagos">
+        </div>
+        <div class="kw-field">
+          <label for="regPassword">Password (min 12 characters)</label>
+          <input type="password" id="regPassword" required autocomplete="new-password">
+        </div>
+        <div class="kw-field-checkbox">
+          <input type="checkbox" id="regTerms" required>
+          <label for="regTerms">I accept the Kobo Watt Service Terms & NDPA Privacy Policy</label>
+        </div>
+        <button type="submit" class="kw-btn kw-btn-primary">Register Account</button>
+      </form>
+    </section>
+
+    <!-- VERIFY EMAIL VIEW -->
+    <section id="viewVerify" class="kw-card kw-hidden">
+      <h1 class="kw-title">Verify your email</h1>
+      <p class="kw-subtitle">Enter the six-digit verification code sent to your email address.</p>
+      
+      <form id="verifyForm" onsubmit="handleVerify(event)">
+        <div class="kw-field">
+          <label for="verifyEmail">Email address</label>
+          <input type="email" id="verifyEmail" required>
+        </div>
+        <div class="kw-field">
+          <label for="verifyCode">Six-Digit Code</label>
+          <input type="text" id="verifyCode" required maxlength="6" pattern="[0-9]{6}" class="kw-code-input" placeholder="000000">
+        </div>
+        <button type="submit" class="kw-btn kw-btn-primary">Verify Email</button>
+      </form>
+      <div class="kw-card-footer">
+        <p style="margin-bottom: 8px;">Didn't receive the email or did your code expire?</p>
+        <button type="button" id="btnResendVerification" class="kw-btn" onclick="handleResendCode()" style="background: transparent; color: var(--kw-color-primary); border: 1px solid var(--kw-color-primary); width: 100%; padding: 10px;">
+          Send another verification email
+        </button>
+      </div>
+    </section>
+
+    <!-- PASSWORD RESET VIEW -->
+    <section id="viewReset" class="kw-card kw-hidden">
+      <h1 class="kw-title">Password Reset</h1>
+      <p class="kw-subtitle">Updating your password invalidates every active session across all devices.</p>
+      
+      <form id="resetForm" onsubmit="handlePasswordReset(event)">
+        <div class="kw-field">
+          <label for="resetEmail">Email address</label>
+          <input type="email" id="resetEmail" required autocomplete="email">
+        </div>
+        <div class="kw-field">
+          <label for="resetToken">Password Reset Token</label>
+          <input type="text" id="resetToken" required placeholder="Paste reset token from email" autocomplete="off" spellcheck="false">
+          <p class="kw-text-sm" style="margin-top: 4px; color: var(--kw-color-on-surface-variant);">
+            Check your email inbox for your reset token. Tokens expire in 15 minutes.
+          </p>
+        </div>
+        <div class="kw-field">
+          <label for="resetNewPassword">New Password (min 12 characters)</label>
+          <input type="password" id="resetNewPassword" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="kw-btn kw-btn-primary">Update Password & Invalidate Sessions</button>
+      </form>
+      <div class="kw-card-footer">
+        <p style="margin-bottom: 8px;">Need a reset token sent to your email?</p>
+        <button type="button" id="btnRequestResetToken" class="kw-btn" onclick="handleRequestResetToken()" style="background: transparent; color: var(--kw-color-primary); border: 1px solid var(--kw-color-primary); width: 100%; padding: 10px;">
+          Send password reset email
+        </button>
+      </div>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="viewDashboard" class="kw-card kw-hidden">
+      <h1 class="kw-title">Customer Dashboard</h1>
+      <p class="kw-subtitle">Authenticated session is live with HttpOnly cookie tracking.</p>
+
+      <div id="verificationBanner" class="kw-banner kw-hidden" role="status">
+        <div>
+          <strong>Email not verified.</strong>
+          This soft-gated session is active before verification. Verify now to secure meter control and billing notices.
+        </div>
+        <button type="button" class="kw-btn kw-btn-banner" onclick="navigate('verify')">Verify now</button>
+      </div>
+
+      <div class="kw-info-grid">
+        <div class="kw-info-box">
+          <span class="kw-info-label">Account Holder</span>
+          <span id="dashName" class="kw-info-val">-</span>
+        </div>
+        <div class="kw-info-box">
+          <span class="kw-info-label">Email</span>
+          <span id="dashEmail" class="kw-info-val">-</span>
+        </div>
+        <div class="kw-info-box">
+          <span class="kw-info-label">Assigned Role</span>
+          <span id="dashRole" class="kw-info-val">-</span>
+        </div>
+        <div class="kw-info-box">
+          <span class="kw-info-label">Session ID</span>
+          <span id="dashSessionId" class="kw-info-val">-</span>
+        </div>
+      </div>
+
+      <hr class="kw-divider">
+
+      <section class="kw-payment-zone" aria-labelledby="testPaymentHeading">
+        <h2 id="testPaymentHeading" class="kw-heading-sm">Make a Test Payment</h2>
+        <p class="kw-text-sm">
+          This opens Flutterwave Test Mode only. No real money is charged. Kobo Watt confirms a payment only after
+          server-side provider verification.
+        </p>
+        <form id="testPaymentForm" onsubmit="handleTestPayment(event)">
+          <div class="kw-field">
+            <label for="paymentAmountNaira">Amount in Naira</label>
+            <input id="paymentAmountNaira" type="number" min="100" max="10000000" step="1" inputmode="numeric" required>
+          </div>
+          <div class="kw-field">
+            <label for="paymentServiceType">Service</label>
+            <select id="paymentServiceType" required>
+              <option value="METER_TOKEN_TOP_UP">Meter token top-up</option>
+              <option value="SOLAR_LEASE">Solar lease payment</option>
+            </select>
+          </div>
+          <button type="submit" class="kw-btn kw-btn-primary">Continue to Flutterwave Test Mode</button>
+        </form>
+      </section>
+
+      <hr class="kw-divider">
+
+      <h2 class="kw-heading-sm">Account Privacy & Deletion</h2>
+      <p class="kw-text-sm">
+        Under Kobo Watt compliance and NDPA regulations, account deletion enters a <strong>30-day grace period</strong>.
+        During this window, your account is immediately locked and all sessions are terminated.
+      </p>
+
+      <form id="deleteAccountForm" onsubmit="handleAccountDeletion(event)" class="kw-danger-zone">
+        <div class="kw-field">
+          <label for="delPassword">Confirm password to request deletion:</label>
+          <input type="password" id="delPassword" required placeholder="Enter password to confirm">
+        </div>
+        <button type="submit" class="kw-btn kw-btn-danger">Request Account Deletion (30-Day Grace Hold)</button>
+      </form>
+    </section>
+
+    <!-- ADMIN PANEL VIEW -->
+    <section id="viewAdmin" class="kw-card kw-hidden">
+      <h1 class="kw-title">Administrative Operations</h1>
+      <p class="kw-subtitle">Protected route requiring <code>role === 'ADMIN'</code>.</p>
+      
+      <div id="adminContent">
+        <button class="kw-btn kw-btn-primary" onclick="loadAdminAuditSummary()">Load Operational Audit Summary</button>
+        <pre id="adminOutput" class="kw-code-box">Click button to fetch audit summary.</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kw-footer">
+    <p>Kobo Watt Energy Systems — Task 5 Sessions, Compliance & Defence</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+

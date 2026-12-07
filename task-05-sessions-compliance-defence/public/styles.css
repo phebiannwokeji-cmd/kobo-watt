@@ -1,0 +1,330 @@
+:root {
+  --kw-color-primary: #006B5E;
+  --kw-color-on-primary: #FFFFFF;
+  --kw-color-primary-container: #9FF2E1;
+  --kw-color-on-primary-container: #00201B;
+  --kw-color-surface: #F8FAF7;
+  --kw-color-surface-container: #EFF1EE;
+  --kw-color-on-surface: #191C1B;
+  --kw-color-on-surface-variant: #3F4947;
+  --kw-color-outline: #6F7977;
+  --kw-color-outline-variant: #BEC9C6;
+  --kw-color-error: #BA1A1A;
+  --kw-color-error-container: #FFDAD5;
+  --kw-font-family: 'Source Sans Pro', Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--kw-font-family);
+  background-color: var(--kw-color-surface);
+  color: var(--kw-color-on-surface);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* User standing rule: Focus ring must remain 3px solid var(--kw-color-primary) with 2px offset */
+*:focus-visible {
+  outline: 3px solid var(--kw-color-primary);
+  outline-offset: 2px;
+}
+
+.kw-header {
+  background-color: var(--kw-color-primary);
+  color: var(--kw-color-on-primary);
+  padding: 16px 24px;
+}
+
+.kw-header-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.kw-brand {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.kw-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kw-container {
+  max-width: 640px;
+  width: 100%;
+  margin: 40px auto;
+  padding: 0 16px;
+  flex: 1;
+}
+
+.kw-card {
+  background-color: var(--kw-color-surface-container);
+  border: 1px solid var(--kw-color-outline-variant);
+  border-radius: 8px;
+  padding: 32px;
+  margin-bottom: 24px;
+}
+
+.kw-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--kw-color-on-surface);
+  margin-bottom: 8px;
+}
+
+.kw-subtitle {
+  font-size: 15px;
+  color: var(--kw-color-on-surface-variant);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.kw-field {
+  margin-bottom: 20px;
+}
+
+.kw-field label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--kw-color-on-surface);
+  margin-bottom: 6px;
+}
+
+.kw-field input,
+.kw-field select {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  font-size: 16px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--kw-color-outline);
+  border-radius: 4px;
+  color: var(--kw-color-on-surface);
+}
+
+.kw-payment-zone {
+  background: #FFFFFF;
+  border: 1px solid var(--kw-color-outline-variant);
+  border-radius: 6px;
+  padding: 16px;
+}
+
+.kw-field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.kw-field-checkbox label {
+  font-size: 14px;
+  color: var(--kw-color-on-surface-variant);
+}
+
+.kw-code-input {
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.25em !important;
+  text-align: center;
+  background-color: var(--kw-color-primary-container) !important;
+  color: var(--kw-color-on-primary-container) !important;
+}
+
+.kw-btn {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s ease;
+}
+
+.kw-btn:hover {
+  opacity: 0.9;
+}
+
+.kw-btn-primary {
+  background-color: var(--kw-color-primary);
+  color: var(--kw-color-on-primary);
+  width: 100%;
+  padding: 14px;
+}
+
+.kw-btn-subtle {
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.kw-btn-outline {
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid #FFFFFF;
+}
+
+.kw-btn-danger {
+  background-color: var(--kw-color-error);
+  color: #FFFFFF;
+  width: 100%;
+  padding: 12px;
+}
+
+.kw-card-footer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--kw-color-outline-variant);
+  font-size: 14px;
+  color: var(--kw-color-on-surface-variant);
+  text-align: center;
+}
+
+.kw-card-footer a {
+  color: var(--kw-color-primary);
+  text-decoration: underline;
+}
+
+.kw-alert {
+  padding: 14px 18px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.kw-alert-error {
+  background-color: var(--kw-color-error-container);
+  color: #410002;
+  border: 1px solid var(--kw-color-error);
+}
+
+.kw-alert-success {
+  background-color: var(--kw-color-primary-container);
+  color: var(--kw-color-on-primary-container);
+  border: 1px solid var(--kw-color-primary);
+}
+
+.kw-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background-color: #FFF4CC;
+  color: #3D2E00;
+  border: 1px solid #C9A227;
+  border-left: 5px solid #C9A227;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.kw-btn-banner {
+  flex: 0 0 auto;
+  background-color: #3D2E00;
+  color: #FFFFFF;
+  border: 1px solid #3D2E00;
+}
+
+@media (max-width: 560px) {
+  .kw-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.kw-info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.kw-info-box {
+  background: #FFFFFF;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border: 1px solid var(--kw-color-outline-variant);
+}
+
+.kw-info-label {
+  display: block;
+  font-size: 12px;
+  color: var(--kw-color-on-surface-variant);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.kw-info-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--kw-color-on-surface);
+}
+
+.kw-divider {
+  border: none;
+  border-top: 1px solid var(--kw-color-outline-variant);
+  margin: 24px 0;
+}
+
+.kw-heading-sm {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.kw-text-sm {
+  font-size: 14px;
+  color: var(--kw-color-on-surface-variant);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.kw-danger-zone {
+  background: #FFF5F4;
+  border: 1px solid var(--kw-color-error);
+  padding: 16px;
+  border-radius: 6px;
+}
+
+.kw-code-box {
+  background: #191C1B;
+  color: #9FF2E1;
+  padding: 16px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 13px;
+  margin-top: 16px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.kw-footer {
+  text-align: center;
+  padding: 24px;
+  font-size: 13px;
+  color: var(--kw-color-on-surface-variant);
+  border-top: 1px solid var(--kw-color-outline-variant);
+}
+
+.kw-hidden {
+  display: none !important;
+}
+

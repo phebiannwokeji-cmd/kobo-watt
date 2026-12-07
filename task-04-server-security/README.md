@@ -44,9 +44,9 @@ SMTP settings are read from a local `.env` file using the names in [`.env.exampl
 - **Screenshot generator:** [`tools/capture-db-state.mjs`](tools/capture-db-state.mjs). Reproduce with `node tools/capture-db-state.mjs`.
 - The inspector also opened the older Task 3 database read-only for context. It has one `accounts` table, one row, no migration ledger and four of the five Task 4 tables missing. It is not the Task 4 database.
 
-## Still to do
+## Steps 11–12 and migration records
 
-Steps 11–12 remain, including email design, deferred security controls, and final documentation.
+Steps 11–12 are implemented and documented in [`docs/email-copy.md`](docs/email-copy.md), [`evidence/23-rendered-email.png`](evidence/23-rendered-email.png), [`docs/not-implemented.md`](docs/not-implemented.md), [`docs/defects.md`](docs/defects.md), [`docs/interview-answers.md`](docs/interview-answers.md), and [`evidence/24-final-walkthrough-note.md`](evidence/24-final-walkthrough-note.md).
 
 The initial migration is recorded in [`evidence/03-initial-migration.txt`](evidence/03-initial-migration.txt). The populated-table fixture and its output are in [`tools/seed-migration-demo.mjs`](tools/seed-migration-demo.mjs) and [`evidence/03b-populated-table.txt`](evidence/03b-populated-table.txt). The task requires migrations to be run deliberately by hand, not by the agent. `AGENTS.md` records that boundary; the learner runs each migration and saves its full terminal output.
 
